@@ -1,17 +1,76 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <title>Silvanberry — Инвентарь</title>
   <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .buyer-panel {
+      background: #f4efe6;
+      border: 1px solid #e0dcd3;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 25px;
+    }
+
+    .buyer-panel label {
+      display: block;
+      color: #3f5c3a;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .buyer-select {
+      width: 100%;
+      max-width: 350px;
+      padding: 11px 14px;
+      border: 1px solid #8aa36f;
+      border-radius: 6px;
+      background: #fff;
+      color: #3f5c3a;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .buyer-select:focus {
+      border-color: #3f5c3a;
+      box-shadow: 0 0 0 2px rgba(63, 92, 58, 0.12);
+    }
+
+    .buyer-info {
+      margin-top: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+  </style>
 </head>
+
 <body>
   <main>
     <h2>Инвентарь</h2>
-    
-    <!-- Оборачиваем таблицу в div, чтобы легко скрыть её после продажи -->
+
     <div id="inventory-container">
-      <table class="inventory-table" id="inv-table">
+
+      <div class="buyer-panel">
+        <label for="buyer-select">Выбери закупщика:</label>
+
+        <select id="buyer-select" class="buyer-select">
+          <option value="">Загрузка...</option>
+        </select>
+
+        <p class="buyer-info" id="buyer-info">
+          Выбери, кому хочешь продать собранные ягоды.
+        </p>
+      </div>
+
+      <p id="inventory-loading">Загружаем инвентарь...</p>
+      <p id="inventory-error" style="display: none; color: #a33;"></p>
+
+      <table class="inventory-table" id="inv-table" style="display: none;">
         <thead>
           <tr>
             <th>Ягода</th>
@@ -20,61 +79,44 @@
             <th>Итого</th>
           </tr>
         </thead>
-        <tbody id="inv-body">
-          <tr>
-            <td>Земляника</td>
-            <td>15 шт.</td>
-            <td>10 руб.</td>
-            <td>150 руб.</td>
-          </tr>
-          <tr>
-            <td>Черника</td>
-            <td>8 шт.</td>
-            <td>25 руб.</td>
-            <td>200 руб.</td>
-          </tr>
-          <tr>
-            <td>Брусника</td>
-            <td>5 шт.</td>
-            <td>30 руб.</td>
-            <td>150 руб.</td>
-          </tr>
-        </tbody>
+        <tbody id="inv-body"></tbody>
       </table>
-      
-      <div id="total-section">
-        <h3 style="margin-top: 20px;">Итого к продаже: <span id="total-price">500</span> руб.</h3>
-        <button class="btn-sell" id="sell-btn">Продать всё</button>
+
+      <div id="total-section" style="display: none;">
+        <h3 style="margin-top: 20px;">
+          Итого к продаже:
+          <span id="total-price">0</span> руб.
+        </h3>
+
+        <button class="btn-sell" id="sell-btn" disabled>
+          Продать всё
+        </button>
       </div>
+
     </div>
 
-    <!-- Сообщение, которое появится после продажи (изначально скрыто) -->
-    <div id="empty-message" style="display: none; text-align: center; padding: 40px; background: #fff; border-radius: 10px; border: 1px solid #e0dcd3;">
-      <h3 style="color: #3f5c3a; margin-bottom: 10px;">Ваш инвентарь пуст</h3>
-      <p>Вы успешно продали все ягоды. Самое время отправиться в лес за новыми!</p>
-      <a href="locations.html" class="btn-primary" style="margin-top: 15px; display: inline-block; background: #3f5c3a; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">На карту локаций</a>
+    <div id="empty-message"
+         style="display: none; text-align: center; padding: 40px;
+         background: #fff; border-radius: 10px;
+         border: 1px solid #e0dcd3;">
+
+      <h3 style="color: #3f5c3a; margin-bottom: 10px;">
+        Ваш инвентарь пуст
+      </h3>
+
+      <p>Самое время отправиться в лес за новыми ягодами!</p>
+
+      <a href="locations.html" class="btn-primary"
+         style="margin-top: 15px; display: inline-block;
+         background: #3f5c3a; color: #fff; padding: 10px 20px;
+         text-decoration: none; border-radius: 5px;">
+        На карту локаций
+      </a>
     </div>
+
   </main>
 
   <script src="js/menu.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const sellBtn = document.getElementById('sell-btn');
-      const invContainer = document.getElementById('inventory-container');
-      const emptyMessage = document.getElementById('empty-message');
-      const totalPriceEl = document.getElementById('total-price');
-
-      if (sellBtn) {
-        sellBtn.addEventListener('click', function() {
-          // Просто прячем инвентарь и показываем сообщение
-          invContainer.style.display = 'none';
-          emptyMessage.style.display = 'block';
-          
-          // Можно добавить всплывающее окно (браузерное)
-          alert('Успешная продажа! Вы получили ' + totalPriceEl.textContent + ' руб.');
-        });
-      }
-    });
-  </script>
+  <script src="js/inventory.js"></script>
 </body>
 </html>

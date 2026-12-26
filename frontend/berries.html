@@ -1,14 +1,105 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Silvanberry — Ягоды</title>
   <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .berries-intro {
+      margin-bottom: 25px;
+      color: #596454;
+      font-size: 17px;
+    }
+
+    .berry-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .berry-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: contain;
+      background: #f8f6f0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .berry-card h3 {
+      margin-top: 5px;
+    }
+
+    .berry-meta {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e0dcd3;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .berry-meta p {
+      margin-bottom: 7px;
+    }
+
+    .berry-price {
+      color: #71875c;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .difficulty-label {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      background: #edf1e6;
+      color: #3f5c3a;
+    }
+
+    .difficulty-medium {
+      background: #f5eedb;
+      color: #8a6c30;
+    }
+
+    .difficulty-hard {
+      background: #f4e3dc;
+      color: #a34f36;
+    }
+
+    .berry-error {
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #e0dcd3;
+      border-radius: 10px;
+      color: #a34f36;
+    }
+
+    .berry-loading {
+      padding: 20px;
+      color: #71875c;
+    }
+
+    @media (max-width: 600px) {
+      .berry-card img {
+        height: 150px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <main>
     <h2>Справочник ягод</h2>
-    <p style="margin-bottom: 20px;">Изучи информацию о каждой ягоде, чтобы знать, где и как её искать.</p>
+
+    <p class="berries-intro">
+      Изучи растения Пермского края, узнай, как они выглядят,
+      где растут и чем полезны.
+    </p>
 
     <div class="filters" id="berry-filters">
       <button class="filter-btn active" data-difficulty="all">Все</button>
@@ -17,38 +108,11 @@
       <button class="filter-btn" data-difficulty="hard">Сложные</button>
     </div>
 
-    <div class="cards" id="berry-list">
-      <article class="card berry" data-difficulty="easy">
-        <img src="img/strawberry.png" alt="Земляника">
-        <h3>Земляника</h3>
-        <p>Сосновый бор. Первая ягода Лёши.</p>
-      </article>
-      <article class="card berry" data-difficulty="easy">
-        <img src="img/raspberry.png" alt="Малина">
-        <h3>Малина</h3>
-        <p>Вырубка. Самая простая в сборе.</p>
-      </article>
-      <article class="card berry" data-difficulty="medium">
-        <img src="img/blueberry.png" alt="Черника">
-        <h3>Черника</h3>
-        <p>Елово-сосновый лес.</p>
-      </article>
-      <article class="card berry" data-difficulty="medium">
-        <img src="img/bilberry.png" alt="Голубика">
-        <h3>Голубика</h3>
-        <p>Елово-сосновый лес.</p>
-      </article>
-      <article class="card berry" data-difficulty="hard">
-        <img src="img/cranberry.png" alt="Брусника">
-        <h3>Брусника</h3>
-        <p>Вырубка. Требует подготовки.</p>
-      </article>
-      <article class="card berry" data-difficulty="hard">
-        <img src="img/cloudberry.png" alt="Морошка">
-        <h3>Морошка</h3>
-        <p>Верховое болото. Самая дорогая.</p>
-      </article>
+    <div id="berry-status" class="berry-loading">
+      Загружаем ягоды из лесного справочника...
     </div>
+
+    <div class="cards" id="berry-list"></div>
   </main>
 
   <script src="js/menu.js"></script>

@@ -1,105 +1,273 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Silvanberry — Локации</title>
+
   <link rel="stylesheet" href="css/style.css">
+
   <style>
-    /* Стили для карты */
-    .map-layout {
-      display: flex;
-      gap: 30px;
-      align-items: flex-start;
-      margin-top: 20px;
-    }
-    .map-left { flex: 1.2; }
-    .map-left img {
+    /* Основная область страницы */
+
+    .locations-page {
       width: 100%;
-      border-radius: 10px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin: 0 auto;
     }
-    .map-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 20px;
+
+    .locations-page h2,
+    .locations-page > p {
+      text-align: center;
     }
-    .map-btn {
+
+    .locations-page > p {
+      margin-bottom: 20px;
+    }
+
+    /* Сообщения загрузки */
+
+    .map-status {
+      padding: 25px;
+      text-align: center;
+      color: #71875c;
+    }
+
+    .map-error {
+      padding: 20px;
       background: #fff;
-      border: 2px solid #8aa36f;
-      color: #3f5c3a;
-      padding: 8px 15px;
-      border-radius: 20px;
+      border-radius: 10px;
+      color: #a34f36;
+      text-align: center;
+    }
+
+    /* Карта */
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1500px;
+      margin: 25px auto;
+      line-height: 0;
+      overflow: visible;
+    }
+
+    .map-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Слой кликабельных областей */
+
+    #map-hotspots {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .map-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+
+      width: clamp(45px, 5vw, 75px);
+      aspect-ratio: 1;
+
+      border: 2px solid transparent;
+      border-radius: 50%;
+
+      background: rgba(255, 255, 255, 0);
       cursor: pointer;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: bold;
-      transition: all 0.3s;
+
+      pointer-events: auto;
+
+      transition:
+        background 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s;
     }
-    .map-btn:hover, .map-btn.active {
-      background: #3f5c3a;
-      color: #fff;
+
+    .map-hotspot:hover,
+    .map-hotspot.active {
+      background: rgba(255, 255, 255, 0.35);
+      border-color: #557447;
+      box-shadow: 0 0 0 5px rgba(85, 116, 71, 0.16);
     }
-    .map-right {
-      flex: 1;
-      background: #fff;
-      padding: 30px;
+
+    .map-hotspot:focus-visible {
+      outline: 3px solid #3f5c3a;
+      outline-offset: 3px;
+    }
+
+    /* Информационное окошко */
+
+    .map-popup {
+      position: absolute;
+      z-index: 10;
+
+      display: none;
+
+      box-sizing: border-box;
+      width: min(320px, calc(100vw - 32px));
+
+      padding: 20px;
+
+      background: #fffdf7;
+      border: 1px solid #d8ccb5;
+      border-left: 5px solid #8aa36f;
       border-radius: 10px;
-      border: 1px solid #e0dcd3;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-      min-height: 350px;
-      transition: opacity 0.2s;
+
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+
+      line-height: 1.5;
     }
-    .map-right h3 {
+
+    .map-popup h3 {
       color: #3f5c3a;
-      margin-bottom: 15px;
-      font-size: 24px;
+      font-size: 21px;
+      margin: 0 25px 12px 0;
+      padding-bottom: 8px;
       border-bottom: 2px solid #c8d3b6;
-      padding-bottom: 10px;
     }
-    .map-right p { margin-bottom: 15px; font-size: 17px; }
-    .berry-highlight {
-      display: inline-block;
+
+    .map-popup p {
+      color: #514d40;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0 0 10px;
+    }
+
+    /* Информация о ягодах */
+
+    .popup-berries {
+      display: block;
+
       background: #e8efe3;
       color: #2f3e2e;
-      padding: 12px 18px;
+
+      padding: 10px;
       border-radius: 6px;
-      font-weight: bold;
-      border-left: 4px solid #8aa36f;
+
+      margin-top: 12px;
+
+      font-size: 14px;
+      line-height: 1.6;
     }
-    @media (max-width: 768px) {
-      .map-layout { flex-direction: column; }
+
+    /* Дополнительные характеристики */
+
+    .popup-meta {
+      color: #68745f;
+      font-size: 13px;
+      line-height: 1.8;
+
+      margin-top: 12px;
+      padding-top: 10px;
+
+      border-top: 1px solid #e0dcd3;
+    }
+
+    /* Кнопка закрытия */
+
+    .popup-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+
+      border: none;
+      background: transparent;
+
+      color: #777;
+      font-size: 23px;
+      line-height: 1;
+
+      cursor: pointer;
+    }
+
+    .popup-close:hover {
+      color: #3f5c3a;
+    }
+
+    /* Адаптация для телефона */
+
+    @media (max-width: 600px) {
+      .map-stage {
+        margin-top: 15px;
+      }
+
+      .map-popup {
+        width: min(270px, calc(100vw - 24px));
+        padding: 14px;
+      }
+
+      .map-popup h3 {
+        font-size: 18px;
+      }
+
+      .map-popup p,
+      .popup-berries {
+        font-size: 13px;
+      }
+
+      .map-hotspot {
+        width: 42px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <main>
-    <h2>Локации Пермского края</h2>
-    <p>Изучи карту, чтобы понять, где и какие ягоды можно собрать.</p>
 
-    <div class="map-layout">
-      <!-- Левая часть -->
-      <div class="map-left">
-        <img src="img/map.png" alt="Карта локаций">
-        <div class="map-controls" id="map-buttons">
-          <button class="map-btn active" data-location="home">Дом</button>
-          <button class="map-btn" data-location="pine">Сосновый бор</button>
-          <button class="map-btn" data-location="spruce">Еловый лес</button>
-          <button class="map-btn" data-location="cutting">Вырубка</button>
-          <button class="map-btn" data-location="swamp">Болото</button>
-        </div>
-      </div>
+  <main class="locations-page">
 
-      <!-- Правая часть -->
-      <div class="map-right" id="location-info">
-        <h3 id="info-title">Дом бабушки и дедушки</h3>
-        <p id="info-text">Безопасная зона. Здесь Лёша отдыхает, восстанавливает выносливость и планирует свои вылазки. В доме можно поговорить с родственниками и получить новые задания.</p>
-        <div class="berry-highlight" id="info-berries">Здесь ягод нет, но это ваш главный штаб.</div>
-      </div>
+    <h2>Локации игры</h2>
+
+    <p>
+      Нажимай на разные места карты, чтобы узнать,
+      какие ягоды там растут и кто принимает собранный урожай.
+    </p>
+
+    <div id="location-status" class="map-status">
+      Загружаем карту...
     </div>
+
+    <div
+      id="map-stage"
+      class="map-stage"
+      style="display: none;"
+    >
+
+      <!-- Изображение карты -->
+
+      <img
+        src="img/map.png"
+        alt="Карта локаций Silvanberry"
+        class="map-image"
+      >
+
+      <!-- Кликабельные области -->
+
+      <div id="map-hotspots"></div>
+
+      <!-- Информационное окошко -->
+
+      <div
+        id="map-popup"
+        class="map-popup"
+      ></div>
+
+    </div>
+
   </main>
 
   <script src="js/menu.js"></script>
   <script src="js/map.js"></script>
+
 </body>
 </html>
