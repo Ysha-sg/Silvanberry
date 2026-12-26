@@ -3,10 +3,12 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Silvanberry — Инвентарь</title>
   <link rel="stylesheet" href="css/style.css">
 
   <style>
+    /* Выбор закупщика */
     .buyer-panel {
       background: #f4efe6;
       border: 1px solid #e0dcd3;
@@ -33,12 +35,6 @@
       font-size: 15px;
       font-family: inherit;
       cursor: pointer;
-      outline: none;
-    }
-
-    .buyer-select:focus {
-      border-color: #3f5c3a;
-      box-shadow: 0 0 0 2px rgba(63, 92, 58, 0.12);
     }
 
     .buyer-info {
@@ -46,10 +42,98 @@
       color: #666;
       font-size: 14px;
     }
+
+    /* Таблица инвентаря */
+    .inventory-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .inventory-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+      padding: 12px 8px;
+      text-align: center;
+      vertical-align: middle;
+      border-bottom: 1px solid #e0dcd3;
+      overflow: hidden;
+    }
+
+    .inventory-table th {
+      background: #3f5c3a;
+      color: #fff;
+      white-space: normal;
+    }
+
+    .inventory-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inventory-table input[type="number"] {
+      width: 90px;
+      max-width: 100%;
+      padding: 8px 5px;
+      border: 1px solid #8aa36f;
+      border-radius: 5px;
+      text-align: center;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .inventory-table input[type="number"]:focus {
+      outline: none;
+      border-color: #3f5c3a;
+    }
+
+    .inventory-table input[type="number"]:disabled {
+      background: #eee;
+      cursor: not-allowed;
+    }
+
+    /* Важно: ячейка остаётся обычной ячейкой таблицы */
+    .inventory-table td.berry-total {
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #total-section {
+      margin-top: 20px;
+    }
+
+    #total-section h3 {
+      color: #3f5c3a;
+      margin-bottom: 15px;
+    }
+
+    #total-price {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-sell:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 650px) {
+      .inventory-table {
+        min-width: 650px;
+      }
+    }
   </style>
 </head>
 
 <body>
+
   <main>
     <h2>Инвентарь</h2>
 
@@ -68,28 +152,43 @@
       </div>
 
       <p id="inventory-loading">Загружаем инвентарь...</p>
+
       <p id="inventory-error" style="display: none; color: #a33;"></p>
 
-      <table class="inventory-table" id="inv-table" style="display: none;">
-        <thead>
-          <tr>
-            <th>Ягода</th>
-            <th>Количество</th>
-            <th>Цена за шт.</th>
-            <th>Итого</th>
-          </tr>
-        </thead>
-        <tbody id="inv-body"></tbody>
-      </table>
+      <div class="inventory-table-wrapper">
+        <table class="inventory-table" id="inv-table" style="display: none;">
+
+          <colgroup>
+            <col style="width: 20%;">
+            <col style="width: 25%;">
+            <col style="width: 17%;">
+            <col style="width: 18%;">
+            <col style="width: 20%;">
+          </colgroup>
+
+          <thead>
+            <tr>
+              <th>Ягода</th>
+              <th>В наличии</th>
+              <th>Цена за шт.</th>
+              <th>Продать, шт.</th>
+              <th>Итого</th>
+            </tr>
+          </thead>
+
+          <tbody id="inv-body"></tbody>
+
+        </table>
+      </div>
 
       <div id="total-section" style="display: none;">
-        <h3 style="margin-top: 20px;">
+        <h3>
           Итого к продаже:
-          <span id="total-price">0</span> руб.
+          <span id="total-price">0.00</span> руб.
         </h3>
 
         <button class="btn-sell" id="sell-btn" disabled>
-          Продать всё
+          Продать выбранные ягоды
         </button>
       </div>
 
@@ -106,17 +205,19 @@
 
       <p>Самое время отправиться в лес за новыми ягодами!</p>
 
-      <a href="locations.html" class="btn-primary"
+      <a href="locations.html"
          style="margin-top: 15px; display: inline-block;
          background: #3f5c3a; color: #fff; padding: 10px 20px;
          text-decoration: none; border-radius: 5px;">
         На карту локаций
       </a>
+
     </div>
 
   </main>
 
   <script src="js/menu.js"></script>
   <script src="js/inventory.js"></script>
+
 </body>
 </html>

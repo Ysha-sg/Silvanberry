@@ -19,8 +19,10 @@ async function getAllSales(req, res) {
 
     res.json(result.rows);
   } catch (error) {
-    console.error('Ошибка получения продаж:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении продаж' });
+    console.error('Ошибка получения продаж:', error.message);
+    res.status(500).json({
+      message: 'Ошибка сервера при получении продаж'
+    });
   }
 }
 
@@ -30,7 +32,9 @@ async function getSalesByUserId(req, res) {
     const { userId } = req.params;
 
     if (!/^\d+$/.test(userId)) {
-      return res.status(400).json({ message: 'Некорректный ID игрока' });
+      return res.status(400).json({
+        message: 'Некорректный ID игрока'
+      });
     }
 
     const result = await pool.query(`
@@ -47,8 +51,10 @@ async function getSalesByUserId(req, res) {
 
     res.json(result.rows);
   } catch (error) {
-    console.error('Ошибка получения продаж игрока:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении продаж' });
+    console.error('Ошибка получения продаж игрока:', error.message);
+    res.status(500).json({
+      message: 'Ошибка сервера при получении продаж'
+    });
   }
 }
 
@@ -58,7 +64,9 @@ async function getSaleById(req, res) {
     const { id } = req.params;
 
     if (!/^\d+$/.test(id)) {
-      return res.status(400).json({ message: 'Некорректный ID продажи' });
+      return res.status(400).json({
+        message: 'Некорректный ID продажи'
+      });
     }
 
     const result = await pool.query(`
@@ -75,20 +83,25 @@ async function getSaleById(req, res) {
     `, [id]);
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ message: 'Продажа не найдена' });
+      return res.status(404).json({
+        message: 'Продажа не найдена'
+      });
     }
 
     res.json(result.rows[0]);
   } catch (error) {
-    console.error('Ошибка получения продажи:', error);
-    res.status(500).json({ message: 'Ошибка сервера при получении продажи' });
+    console.error('Ошибка получения продажи:', error.message);
+    res.status(500).json({
+      message: 'Ошибка сервера при получении продажи'
+    });
   }
 }
 
-// Продать все спелые ягоды выбранному закупщику
+// Продать выбранные ягоды
 async function sellInventory(req, res) {
-  const { userId, buyerId } = req.body;
+  const { userId, buyerId, items } = req.body;
 
+  // Проверяем ID игрока и закупщика
   if (
     !userId ||
     !buyerId ||
@@ -100,10 +113,51 @@ async function sellInventory(req, res) {
     });
   }
 
+  // Проверяем список выбранных ягод
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({
+      message: 'Выберите ягоды для продажи'
+    });
+  }
+
+  const selectedItems = [];
+  const usedBerryIds = new Set();
+
+  for (const item of items) {
+    const berryId = Number(item.berryId);
+    const quantity = Number(item.quantity);
+
+    if (
+      !Number.isSafeInteger(berryId) ||
+      berryId <= 0 ||
+      !Number.isSafeInteger(quantity) ||
+      quantity <= 0
+    ) {
+      return res.status(400).json({
+        message: 'Некорректное количество или ID ягоды'
+      });
+    }
+
+    if (usedBerryIds.has(berryId)) {
+      return res.status(400).json({
+        message: 'Одна и та же ягода указана несколько раз'
+      });
+    }
+
+    usedBerryIds.add(berryId);
+
+    selectedItems.push({
+      berryId,
+      quantity
+    });
+  }
+
   const client = await pool.connect();
+  let transactionStarted = false;
 
   try {
     await client.query('BEGIN');
+    transactionStarted = true;
 
     // Блокируем запись игрока на время продажи
     const userResult = await client.query(`
@@ -115,12 +169,16 @@ async function sellInventory(req, res) {
 
     if (userResult.rows.length === 0) {
       await client.query('ROLLBACK');
-      return res.status(404).json({ message: 'Игрок не найден' });
+      transactionStarted = false;
+
+      return res.status(404).json({
+        message: 'Игрок не найден'
+      });
     }
 
     const user = userResult.rows[0];
 
-    // Получаем выбранного закупщика
+    // Проверяем существование закупщика
     const buyerResult = await client.query(`
       SELECT *
       FROM buyers
@@ -129,19 +187,26 @@ async function sellInventory(req, res) {
 
     if (buyerResult.rows.length === 0) {
       await client.query('ROLLBACK');
-      return res.status(404).json({ message: 'Закупщик не найден' });
+      transactionStarted = false;
+
+      return res.status(404).json({
+        message: 'Закупщик не найден'
+      });
     }
 
     const buyer = buyerResult.rows[0];
 
-    // Создаём статистику игрока у закупщика, если её ещё нет
+    // Получаем статистику продаж у выбранного закупщика
     await client.query(`
-      INSERT INTO buyer_user_stats (user_id, buyer_id, sales_count)
+      INSERT INTO buyer_user_stats (
+        user_id,
+        buyer_id,
+        sales_count
+      )
       VALUES ($1, $2, 0)
       ON CONFLICT (user_id, buyer_id) DO NOTHING
     `, [userId, buyerId]);
 
-    // Блокируем статистику, чтобы бонус не начислился дважды
     const statsResult = await client.query(`
       SELECT sales_count
       FROM buyer_user_stats
@@ -151,7 +216,7 @@ async function sellInventory(req, res) {
 
     const previousSales = Number(statsResult.rows[0].sales_count);
 
-    // Проверяем, доступен ли бонус закупщика
+    // Проверяем возможность получения бонуса
     let bonusPercent = 0;
     let bonusApplied = false;
 
@@ -159,16 +224,19 @@ async function sellInventory(req, res) {
     const bonusProbability = Number(buyer.bonus_probability);
     const possibleBonus = Number(buyer.bonus_percent);
 
-    if (previousSales >= bonusAfterSales && possibleBonus > 0) {
-      const randomNumber = Math.random() * 100;
-
-      if (randomNumber < bonusProbability) {
+    if (
+      previousSales >= bonusAfterSales &&
+      possibleBonus > 0
+    ) {
+      if (Math.random() * 100 < bonusProbability) {
         bonusPercent = possibleBonus;
         bonusApplied = true;
       }
     }
 
-    // Получаем спелые ягоды игрока и блокируем их записи
+    // Получаем выбранные ягоды и блокируем их строки
+    const berryIds = selectedItems.map(item => item.berryId);
+
     const inventoryResult = await client.query(`
       SELECT
         i.id AS inventory_id,
@@ -179,24 +247,43 @@ async function sellInventory(req, res) {
       FROM inventory i
       JOIN berries b ON b.id = i.berry_id
       WHERE i.user_id = $1
-        AND i.ripe_quantity > 0
+        AND i.berry_id = ANY($2::bigint[])
       FOR UPDATE OF i
-    `, [userId]);
+    `, [userId, berryIds]);
 
-    if (inventoryResult.rows.length === 0) {
-      await client.query('ROLLBACK');
+    const inventoryMap = new Map(
+      inventoryResult.rows.map(berry => [
+        Number(berry.berry_id),
+        berry
+      ])
+    );
 
-      return res.status(400).json({
-        message: 'У вас нет спелых ягод для продажи'
-      });
+    // Проверяем наличие каждой выбранной ягоды
+    for (const item of selectedItems) {
+      const berry = inventoryMap.get(item.berryId);
+
+      if (!berry) {
+        throw new Error(
+          'Некоторые выбранные ягоды отсутствуют в инвентаре'
+        );
+      }
+
+      if (Number(berry.ripe_quantity) < item.quantity) {
+        throw new Error(
+          `Недостаточно спелых ягод: ${berry.berry_name}`
+        );
+      }
     }
 
     let totalEarned = 0;
     const soldBerries = [];
 
-    // Обрабатываем каждую ягоду
-    for (const berry of inventoryResult.rows) {
-      // Получаем последнюю актуальную цену у выбранного закупщика
+    // Обрабатываем каждую выбранную ягоду
+    for (const item of selectedItems) {
+      const berry = inventoryMap.get(item.berryId);
+      const quantity = item.quantity;
+
+      // Получаем актуальную цену у выбранного закупщика
       const priceResult = await client.query(`
         SELECT price
         FROM price_history
@@ -210,12 +297,10 @@ async function sellInventory(req, res) {
         ? Number(priceResult.rows[0].price)
         : Number(berry.base_price);
 
-      // Применяем бонус к цене
+      // Применяем бонус закупщика
       const unitPrice = Math.round(
         currentPrice * (1 + bonusPercent / 100) * 100
       ) / 100;
-
-      const quantity = Number(berry.ripe_quantity);
 
       const totalPrice = Math.round(
         unitPrice * quantity * 100
@@ -243,19 +328,19 @@ async function sellInventory(req, res) {
         user.game_day
       ]);
 
-      // Списываем спелые ягоды
+      // Уменьшаем количество только на проданные ягоды
       await client.query(`
         UPDATE inventory
-        SET ripe_quantity = 0,
+        SET ripe_quantity = ripe_quantity - $1,
             updated_at = CURRENT_TIMESTAMP
-        WHERE id = $1
-      `, [berry.inventory_id]);
+        WHERE id = $2
+      `, [quantity, berry.inventory_id]);
 
       totalEarned += totalPrice;
 
       soldBerries.push({
         berry_name: berry.berry_name,
-        quantity: quantity,
+        quantity,
         unit_price: unitPrice,
         total_price: totalPrice
       });
@@ -279,6 +364,7 @@ async function sellInventory(req, res) {
     `, [userId, buyerId]);
 
     await client.query('COMMIT');
+    transactionStarted = false;
 
     res.json({
       success: true,
@@ -292,13 +378,22 @@ async function sellInventory(req, res) {
     });
 
   } catch (error) {
-    await client.query('ROLLBACK');
+    if (transactionStarted) {
+      await client.query('ROLLBACK');
+    }
 
-    console.error('Ошибка продажи ягод:', error);
+    console.error('Ошибка продажи ягод:', error.message);
 
-    res.status(500).json({
-      message: 'Не удалось продать ягоды. Попробуйте ещё раз.'
+    const isValidationError =
+      error.message.startsWith('Недостаточно') ||
+      error.message.startsWith('Некоторые выбранные');
+
+    res.status(isValidationError ? 400 : 500).json({
+      message: isValidationError
+        ? error.message
+        : 'Не удалось продать ягоды. Попробуйте ещё раз.'
     });
+
   } finally {
     client.release();
   }

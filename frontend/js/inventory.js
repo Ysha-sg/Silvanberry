@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const buyerSelect = document.getElementById('buyer-select');
   const buyerInfo = document.getElementById('buyer-info');
+
   const totalPriceEl = document.getElementById('total-price');
   const totalSection = document.getElementById('total-section');
   const sellButton = document.getElementById('sell-btn');
@@ -19,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
   let buyers = [];
   let prices = [];
 
+  // Загрузка данных с сервера
   async function loadData() {
     try {
       const [inventoryResponse, buyersResponse, pricesResponse] =
@@ -55,12 +57,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Отображение списка закупщиков
   function renderBuyers() {
     buyerSelect.innerHTML = '';
 
     if (!buyers.length) {
       buyerSelect.innerHTML =
         '<option value="">Закупщики не найдены</option>';
+
       buyerSelect.disabled = true;
       return;
     }
@@ -77,6 +81,7 @@ document.addEventListener('DOMContentLoaded', function () {
     buyerSelect.disabled = false;
   }
 
+  // Получение цены ягоды у выбранного закупщика
   function getPrice(berry, buyerId) {
     const priceRecord = prices.find(function (item) {
       return Number(item.berry_id) === Number(berry.berry_id) &&
@@ -90,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return Number(berry.base_price || 0);
   }
 
+  // Создание строк таблицы
   function renderInventory() {
     inventoryBody.innerHTML = '';
 
@@ -112,22 +118,42 @@ document.addEventListener('DOMContentLoaded', function () {
       const ripe = Number(berry.ripe_quantity || 0);
       const unripe = Number(berry.unripe_quantity || 0);
 
+      // Название ягоды
       const nameCell = document.createElement('td');
       nameCell.textContent = name;
 
+      // Количество в наличии
       const quantityCell = document.createElement('td');
       quantityCell.textContent =
         `${ripe} спелых / ${unripe} неспелых`;
 
+      // Цена за одну ягоду
       const priceCell = document.createElement('td');
       priceCell.className = 'berry-price';
 
+      // Поле выбора количества для продажи
+      const sellCell = document.createElement('td');
+
+      const sellInput = document.createElement('input');
+      sellInput.type = 'number';
+      sellInput.min = '0';
+      sellInput.max = ripe;
+      sellInput.value = '0';
+      sellInput.disabled = ripe === 0;
+      sellInput.className = 'sell-quantity';
+      sellInput.dataset.berryId = berry.berry_id;
+
+      sellCell.appendChild(sellInput);
+
+      // Сумма за выбранное количество
       const totalCell = document.createElement('td');
       totalCell.className = 'berry-total';
+      totalCell.textContent = '0.00 руб.';
 
       row.appendChild(nameCell);
       row.appendChild(quantityCell);
       row.appendChild(priceCell);
+      row.appendChild(sellCell);
       row.appendChild(totalCell);
 
       inventoryBody.appendChild(row);
@@ -136,6 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
     updatePrices();
   }
 
+  // Пересчёт стоимости при изменении количества
   function updatePrices() {
     const buyerId = buyerSelect.value;
 
@@ -149,16 +176,30 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     let totalPrice = 0;
-    let ripeCount = 0;
+    let selectedCount = 0;
 
     const rows = inventoryBody.querySelectorAll('tr');
 
     rows.forEach(function (row, index) {
       const berry = inventory[index];
 
-      const ripe = Number(berry.ripe_quantity || 0);
       const price = getPrice(berry, buyerId);
-      const sum = ripe * price;
+      const input = row.querySelector('.sell-quantity');
+
+      let quantity = Number(input.value) || 0;
+      const maxQuantity = Number(berry.ripe_quantity || 0);
+
+      if (quantity > maxQuantity) {
+        quantity = maxQuantity;
+        input.value = maxQuantity;
+      }
+
+      if (quantity < 0) {
+        quantity = 0;
+        input.value = 0;
+      }
+
+      const sum = quantity * price;
 
       row.querySelector('.berry-price').textContent =
         price.toFixed(2) + ' руб.';
@@ -167,15 +208,16 @@ document.addEventListener('DOMContentLoaded', function () {
         sum.toFixed(2) + ' руб.';
 
       totalPrice += sum;
-      ripeCount += ripe;
+      selectedCount += quantity;
     });
 
     totalPriceEl.textContent = totalPrice.toFixed(2);
 
-    sellButton.disabled = ripeCount === 0 || !buyerId;
+    sellButton.disabled = selectedCount === 0 || !buyerId;
   }
 
-  async function sellAllBerries() {
+  // Продажа выбранных ягод
+  async function sellSelectedBerries() {
     const buyerId = buyerSelect.value;
 
     if (!buyerId) {
@@ -183,11 +225,27 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    const confirmed = confirm(
-      'Вы действительно хотите продать все спелые ягоды?'
-    );
+    const items = [];
 
-    if (!confirmed) {
+    const inputs = inventoryBody.querySelectorAll('.sell-quantity');
+
+    inputs.forEach(function (input) {
+      const quantity = Number(input.value);
+
+      if (quantity > 0) {
+        items.push({
+          berryId: Number(input.dataset.berryId),
+          quantity: quantity
+        });
+      }
+    });
+
+    if (!items.length) {
+      alert('Выберите количество ягод для продажи.');
+      return;
+    }
+
+    if (!confirm('Вы действительно хотите продать выбранные ягоды?')) {
       return;
     }
 
@@ -197,12 +255,15 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const response = await fetch('/api/sales/sell', {
         method: 'POST',
+
         headers: {
           'Content-Type': 'application/json'
         },
+
         body: JSON.stringify({
           userId: USER_ID,
-          buyerId: Number(buyerId)
+          buyerId: Number(buyerId),
+          items: items
         })
       });
 
@@ -233,13 +294,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
       alert(error.message);
 
-      sellButton.disabled = false;
-      sellButton.textContent = 'Продать всё';
+      sellButton.textContent = 'Продать выбранные ягоды';
+
+      updatePrices();
     }
   }
 
+  // Обработчики событий
   buyerSelect.addEventListener('change', updatePrices);
-  sellButton.addEventListener('click', sellAllBerries);
 
+  inventoryBody.addEventListener('input', function (event) {
+    if (event.target.classList.contains('sell-quantity')) {
+      updatePrices();
+    }
+  });
+
+  sellButton.addEventListener('click', sellSelectedBerries);
+
+  // Запуск
   loadData();
 });

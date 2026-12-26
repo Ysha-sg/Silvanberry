@@ -9,7 +9,7 @@ const {
   sellInventory
 } = require('../controllers/saleController');
 
-// Продажа ягод
+// Продажа выбранных ягод
 router.post('/sell', sellInventory);
 
 // Получить все продажи
