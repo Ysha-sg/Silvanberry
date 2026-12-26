@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Silvanberry — Ягоды</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h2>Справочник ягод</h2>
+    <p style="margin-bottom: 20px;">Изучи информацию о каждой ягоде, чтобы знать, где и как её искать.</p>
+
+    <div class="filters" id="berry-filters">
+      <button class="filter-btn active" data-difficulty="all">Все</button>
+      <button class="filter-btn" data-difficulty="easy">Лёгкие</button>
+      <button class="filter-btn" data-difficulty="medium">Средние</button>
+      <button class="filter-btn" data-difficulty="hard">Сложные</button>
+    </div>
+
+    <div class="cards" id="berry-list">
+      <article class="card berry" data-difficulty="easy">
+        <img src="img/strawberry.png" alt="Земляника">
+        <h3>Земляника</h3>
+        <p>Сосновый бор. Первая ягода Лёши.</p>
+      </article>
+      <article class="card berry" data-difficulty="easy">
+        <img src="img/raspberry.png" alt="Малина">
+        <h3>Малина</h3>
+        <p>Вырубка. Самая простая в сборе.</p>
+      </article>
+      <article class="card berry" data-difficulty="medium">
+        <img src="img/blueberry.png" alt="Черника">
+        <h3>Черника</h3>
+        <p>Елово-сосновый лес.</p>
+      </article>
+      <article class="card berry" data-difficulty="medium">
+        <img src="img/bilberry.png" alt="Голубика">
+        <h3>Голубика</h3>
+        <p>Елово-сосновый лес.</p>
+      </article>
+      <article class="card berry" data-difficulty="hard">
+        <img src="img/cranberry.png" alt="Брусника">
+        <h3>Брусника</h3>
+        <p>Вырубка. Требует подготовки.</p>
+      </article>
+      <article class="card berry" data-difficulty="hard">
+        <img src="img/cloudberry.png" alt="Морошка">
+        <h3>Морошка</h3>
+        <p>Верховое болото. Самая дорогая.</p>
+      </article>
+    </div>
+  </main>
+
+  <script src="js/menu.js"></script>
+  <script src="js/filter.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Silvanberry — Профиль игрока</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .profile-grid {
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+    }
+    .profile-left {
+      flex: 1;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      border: 1px solid #e0dcd3;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .profile-right {
+      flex: 1;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      border: 1px solid #e0dcd3;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .avatar {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #8aa36f;
+      margin-bottom: 15px;
+    }
+    .stats-list {
+      list-style: none;
+      text-align: left;
+      margin-top: 20px;
+      background: #f4efe6;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .stats-list li {
+      margin-bottom: 10px;
+      font-size: 16px;
+      border-bottom: 1px dashed #c8d3b6;
+      padding-bottom: 5px;
+    }
+    .stats-list li:last-child { border: none; margin-bottom: 0; }
+    @media (max-width: 768px) {
+      .profile-grid { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>Профиль игрока</h2>
+    
+    <div class="profile-grid">
+      <!-- Левая колонка: Инфо об игроке -->
+      <div class="profile-left">
+        <img src="img/lesha.png" alt="Лёша" class="avatar">
+        <h3>Лёша (Алексей)</h3>
+        <p style="color: #666; margin-bottom: 10px;">15 лет, городской подросток</p>
+        
+        <ul class="stats-list">
+          <li><strong>Цель:</strong> Поездка к другу Максу</li>
+          <li><strong>Собрано ягод:</strong> 28 шт.</li>
+          <li><strong>Заработано:</strong> 500 руб.</li>
+        </ul>
+      </div>
+
+      <!-- Правая колонка: Блокнот Лёши -->
+      <div class="profile-right">
+        <h3 style="color: #3f5c3a; margin-bottom: 10px;">Блокнот Лёши</h3>
+        <p style="margin-bottom: 15px;">Отмечай ягоды, которые уже изучил в лесу:</p>
+        
+        <ul class="notebook-list" id="notebook-list" style="padding: 0; border: none;">
+          <li><label><input type="checkbox" class="berry-check" value="Земляника"> Земляника</label></li>
+          <li><label><input type="checkbox" class="berry-check" value="Малина"> Малина</label></li>
+          <li><label><input type="checkbox" class="berry-check" value="Черника"> Черника</label></li>
+          <li><label><input type="checkbox" class="berry-check" value="Голубика"> Голубика</label></li>
+          <li><label><input type="checkbox" class="berry-check" value="Брусника"> Брусника</label></li>
+          <li><label><input type="checkbox" class="berry-check" value="Морошка"> Морошка</label></li>
+        </ul>
+
+        <p class="progress" id="notebook-progress" style="margin-top: 20px;">Открыто 0 из 6 (0%)</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/menu.js"></script>
+  <script src="js/notebook.js"></script>
+</body>
+</html>

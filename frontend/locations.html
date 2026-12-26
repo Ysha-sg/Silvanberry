@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Silvanberry — Локации</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Стили для карты */
+    .map-layout {
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+      margin-top: 20px;
+    }
+    .map-left { flex: 1.2; }
+    .map-left img {
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .map-btn {
+      background: #fff;
+      border: 2px solid #8aa36f;
+      color: #3f5c3a;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    .map-btn:hover, .map-btn.active {
+      background: #3f5c3a;
+      color: #fff;
+    }
+    .map-right {
+      flex: 1;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      border: 1px solid #e0dcd3;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      min-height: 350px;
+      transition: opacity 0.2s;
+    }
+    .map-right h3 {
+      color: #3f5c3a;
+      margin-bottom: 15px;
+      font-size: 24px;
+      border-bottom: 2px solid #c8d3b6;
+      padding-bottom: 10px;
+    }
+    .map-right p { margin-bottom: 15px; font-size: 17px; }
+    .berry-highlight {
+      display: inline-block;
+      background: #e8efe3;
+      color: #2f3e2e;
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-weight: bold;
+      border-left: 4px solid #8aa36f;
+    }
+    @media (max-width: 768px) {
+      .map-layout { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>Локации Пермского края</h2>
+    <p>Изучи карту, чтобы понять, где и какие ягоды можно собрать.</p>
+
+    <div class="map-layout">
+      <!-- Левая часть -->
+      <div class="map-left">
+        <img src="img/map.png" alt="Карта локаций">
+        <div class="map-controls" id="map-buttons">
+          <button class="map-btn active" data-location="home">Дом</button>
+          <button class="map-btn" data-location="pine">Сосновый бор</button>
+          <button class="map-btn" data-location="spruce">Еловый лес</button>
+          <button class="map-btn" data-location="cutting">Вырубка</button>
+          <button class="map-btn" data-location="swamp">Болото</button>
+        </div>
+      </div>
+
+      <!-- Правая часть -->
+      <div class="map-right" id="location-info">
+        <h3 id="info-title">Дом бабушки и дедушки</h3>
+        <p id="info-text">Безопасная зона. Здесь Лёша отдыхает, восстанавливает выносливость и планирует свои вылазки. В доме можно поговорить с родственниками и получить новые задания.</p>
+        <div class="berry-highlight" id="info-berries">Здесь ягод нет, но это ваш главный штаб.</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/menu.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
