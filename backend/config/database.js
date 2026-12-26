@@ -1,9 +1,19 @@
-const { Sequelize } = require('sequelize');
+const { Pool } = require('pg');
 
-const sequelize = new Sequelize('silvanberry_db', 'postgres', '123', {
-  host: 'localhost',
-  dialect: 'postgres',
-  logging: false, 
+const pool = new Pool({
+  user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'silvanberry_db',
+  password: process.env.DB_PASSWORD || '123',
+  port: Number(process.env.DB_PORT || 5432),
+
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000
 });
 
-module.exports = sequelize;
+pool.on('error', (error) => {
+  console.error('Ошибка соединения с PostgreSQL:', error.message);
+});
+
+module.exports = pool;
